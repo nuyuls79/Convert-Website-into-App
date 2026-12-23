@@ -21,27 +21,8 @@ pluginManagement {
 
 plugins {
     id "dev.flutter.flutter-plugin-loader" version "1.0.0"
-    id "com.android.application" version "8.3.2" apply false
-    id "org.jetbrains.kotlin.android" version "1.9.24" apply false
+    id "com.android.application" version "8.7.3" apply false
+    id "org.jetbrains.kotlin.android" version "2.0.21" apply false
 }
 
 include ":app"
-
-def flutterProjectRoot = rootProject.projectDir.parentFile.toPath()
-
-def pluginsFile = new File(flutterProjectRoot.toFile(), '.flutter-plugins-dependencies')
-if (pluginsFile.exists()) {
-    def jsonSlurper = new groovy.json.JsonSlurper()
-    def parsed = jsonSlurper.parse(pluginsFile)
-    def androidPlugins = parsed?.dependencyGraph?.find { it.name == 'android' }
-    if (androidPlugins?.plugins) {
-        androidPlugins.plugins.each { plugin ->
-            include ":${plugin.name}"
-            def pluginPath = plugin.path
-            def pluginDir = pluginPath instanceof File
-                ? new File(pluginPath, 'android')
-                : new File(pluginPath.toString(), 'android')
-            project(":${plugin.name}").projectDir = pluginDir
-        }
-    }
-}
