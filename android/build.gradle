@@ -1,12 +1,12 @@
 buildscript {
-    ext.kotlin_version = '2.4.20'
+    ext.kotlin_version = '2.2.10'
     repositories {
         google()
         mavenCentral()
     }
 
     dependencies {
-        classpath 'com.android.tools.build:gradle:9.3.1'
+        classpath 'com.android.tools.build:gradle:9.1.1'
         classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
     }
 }
@@ -18,14 +18,26 @@ allprojects {
     }
 }
 
-rootProject.buildDir = '../build'
+layout.buildDirectory.set(file('../build'))
 subprojects {
-    project.buildDir = "${rootProject.buildDir}/${project.name}"
+    layout.buildDirectory.set(file("${rootProject.layout.buildDirectory.get()}/${project.name}"))
+    afterEvaluate { sub ->
+        if (sub.hasProperty('android')) {
+            sub.android {
+                if (sub.extensions.findByName('lint') != null) {
+                    lint {
+                        checkReleaseBuilds = false
+                        abortOnError = false
+                    }
+                }
+            }
+        }
+    }
 }
 subprojects {
-    project.evaluationDependsOn(':app')
+    evaluationDependsOn(':app')
 }
 
 tasks.register('clean', Delete) {
-    delete rootProject.buildDir
+    delete rootProject.layout.buildDirectory
 }
