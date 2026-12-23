@@ -3,13 +3,15 @@ include ':app'
 def flutterProjectRoot = rootProject.projectDir.parentFile.toPath()
 
 def plugins = new Properties()
-def pluginsFile = new File(flutterProjectRoot.toFile(), '.flutter-plugins')
+def pluginsFile = new File(flutterProjectRoot.toFile(), '.flutter-plugins-dependencies')
 if (pluginsFile.exists()) {
-    pluginsFile.withReader('UTF-8') { reader -> plugins.load(reader) }
-}
-
-plugins.each { name, path ->
-    def pluginDirectory = flutterProjectRoot.resolve(path).resolve('android').toFile()
-    include ":$name"
-    project(":$name").projectDir = pluginDirectory
+    def jsonSlurper = new groovy.json.JsonSlurper()
+    def parsed = jsonSlurper.parse(pluginsFile.toFile())
+    def androidPlugins = parsed?.dependencyGraph?.find { it.name == 'android' }
+    if (androidPlugins?.plugins) {
+        androidPlugins.plugins.each { plugin ->
+            include ":${plugin.name}"
+            project(":${plugin.name}").projectDir = new File(plugin.path, 'android')
+        }
+    }
 }
