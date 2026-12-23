@@ -2,18 +2,34 @@ import 'package:flutter/material.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 class WebViewContainer extends StatefulWidget {
-  final url;
-  final title;
-  WebViewContainer(this.url, this.title);
+  final String url;
+  final String title;
+
+  const WebViewContainer(this.url, this.title, {super.key});
+
   @override
-  createState() => _WebViewContainerState(this.url, this.title);
+  State<WebViewContainer> createState() => _WebViewContainerState();
 }
 
 class _WebViewContainerState extends State<WebViewContainer> {
-  var _url;
-  var _title;
-  final _key = UniqueKey();
-  _WebViewContainerState(this._url, this._title);
+  late final WebViewController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = WebViewController()
+      ..setJavaScriptMode(JavaScriptMode.unrestricted)
+      ..loadRequest(Uri.parse(widget.url));
+  }
+
+  @override
+  void didUpdateWidget(covariant WebViewContainer oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.url != widget.url) {
+      _controller.loadRequest(Uri.parse(widget.url));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -21,11 +37,7 @@ class _WebViewContainerState extends State<WebViewContainer> {
         child: Column(
           children: [
             Expanded(
-              child: WebView(
-                key: _key,
-                javascriptMode: JavascriptMode.unrestricted,
-                initialUrl: _url,
-              ),
+              child: WebViewWidget(controller: _controller),
             ),
           ],
         ),
