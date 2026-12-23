@@ -26,6 +26,31 @@ jobs:
           channel: stable
           cache: true
 
+      - name: Set up Gradle cache
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: basic
+
+      - name: Configure Maven Central mirror (429 workaround)
+        run: |
+          mkdir -p ~/.gradle
+          cat <<'EOF' > ~/.gradle/init.gradle
+          allprojects {
+            buildscript {
+              repositories {
+                maven { url = 'https://maven-central-eu.storage-download.googleapis.com/maven2/' }
+                google()
+                mavenCentral()
+              }
+            }
+            repositories {
+              maven { url = 'https://maven-central-eu.storage-download.googleapis.com/maven2/' }
+              google()
+              mavenCentral()
+            }
+          }
+          EOF
+
       - name: Install dependencies
         run: flutter pub get
 
